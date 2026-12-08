@@ -1,0 +1,11 @@
+{
+  "name": "supply-chain-ai-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Five working supply chain AI tools: forecasting, inventory policy, a tool-calling control tower agent, procurement intake-to-PO, and a deployment value model.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest"
+  }
+}

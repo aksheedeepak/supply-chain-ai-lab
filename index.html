@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supply Chain AI Lab</title>
+<meta name="claude:search" content="A personal portfolio of working supply chain AI tools on one synthetic company: a demand forecasting studio with a planning copilot, an inventory policy optimizer, a cost-to-serve network redesign, a control tower agent that calls tools to assess disruptions and proposes actions for approval, a procurement intake-to-purchase-order workflow, and a deployment value model, plus a deployment method page, an integration map and an about page. Visitors run forecasts, change service levels, ask the agent questions, approve actions and edit value assumptions. Styled like a crisp newspaper briefing: white pages, a red accent and slate charts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an operations briefing from a great graphics desk: the finding as the headline, numbers first, calm and exact
+   IDEA: a weekly leader page for a supply chain: each tool is a page whose headline is the live result
+   PICTURE: the working surface of each tool at the top: forecast chart, frontier curve, network map, pipeline
+   COLOUR and TYPE: white, ink #121212, red #e3120b accent for risk and forecast, slate #2e6f8e support, pale #e3ecf0 panels; Source Serif 4 600 + Inter
+   LAYOUT: red tab top left, tab row of tools, headline full width, panels divided by rules on one baseline */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--muted:light-dark(#5a646c,#97a8b2);
+  --panel:light-dark(#e3ecf0,#172630);--card:light-dark(#ffffff,#132029);--line:light-dark(#d3dde2,#29404c);
+  --red:light-dark(#e3120b,#ff5b50);--slate:light-dark(#2e6f8e,#7db7d3);--redsoft:light-dark(#fdecea,#3a1d1c);
+  --serif:'Source Serif 4',Georgia,serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:340px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,3.6vw,44px);max-width:30ch}
+h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:12px}
+h3{font-size:19px;margin-bottom:8px}
+p{margin:0 0 12px}
+a{color:var(--slate)}
+.dek{font-size:17px;color:var(--muted);max-width:68ch;margin-top:12px}
+.note{font-size:13px;color:var(--muted)}
+.sub{font-size:13px;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;padding:12px 0}
+
+/* header */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;padding:0 max(5vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);flex:none;padding:10px 0}
+.brand i{display:block;width:34px;height:44px;background:var(--red);margin-top:-10px}
+.brand b{font:600 19px/1 var(--serif)}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.tabs a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 12px;color:var(--muted);text-decoration:none;font-size:15px;font-weight:500;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--red)}
+.tabs a:hover{color:var(--ink)}
+.tabs a:focus-visible,.btn:focus-visible,.chip:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+.aichip{flex:none;font-size:13px;padding:5px 10px;border-radius:999px;background:var(--panel);color:var(--muted);white-space:nowrap}
+.aichip[data-state=on]{background:var(--ink);color:var(--bg)}
+@media(max-width:760px){.top .wrap{flex-wrap:wrap;gap:0 12px}.tabs{order:3;flex-basis:100%;margin:0 -4px}.aichip{margin-left:auto}}
+
+/* page parts */
+.view .head{padding-bottom:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);margin:18px 0 20px}
+.kpi{padding:12px 16px 12px 0;border-right:1px solid var(--line);margin-right:16px}
+.kpi:last-child{border-right:0;margin-right:0}
+.kpi .l{font-size:13px;color:var(--muted)}
+.kpi .v{font:600 clamp(22px,2.6vw,30px)/1.15 var(--serif);white-space:nowrap;margin:4px 0 2px}
+.kpi .d{font-size:13px;color:var(--muted)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0;margin-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.grid2.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:900px){.grid2,.grid2.even{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);padding:clamp(16px,2vw,24px)}
+.rule{border-top:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{font:500 14px var(--sans);min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{font:600 15px var(--sans);min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;border-radius:2px}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.link,.link{border:0;background:none;color:var(--slate);text-decoration:underline;cursor:pointer;font:inherit;padding:0 4px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+textarea,input,select{font:16px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:2px;padding:10px 12px;width:100%}
+textarea{min-height:92px;resize:vertical}
+input.cell{width:84px;}input.cell.wide{width:130px}input.cell{padding:6px 8px;text-align:right;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.tip{position:absolute;top:8px;background:var(--card);border:1px solid var(--line);padding:8px 10px;font-size:13px;pointer-events:none;box-shadow:0 4px 14px rgb(0 0 0/.12);min-width:150px}
+.tip .tt{font-weight:600;margin-bottom:2px}.tip i{display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle}
+svg .tk{font:12px var(--sans);fill:var(--muted)}
+svg .pl{font:600 13px var(--sans);fill:var(--ink)}
+svg .nn{font:600 13px var(--sans);fill:var(--ink)}svg .ns{font:12px var(--sans);fill:var(--muted)}
+svg .inv{fill:#fff}
+.flag{display:inline-block;font-size:12px;font-weight:600;color:var(--red);white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--panel);color:var(--ink);white-space:nowrap}
+.panel .pill{background:var(--card)}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-weight:600;text-align:left;font-size:13px;color:var(--muted);border-bottom:2px solid var(--ink);padding:8px 10px 6px 0}
+.tbl td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+.tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.tbl tr.win td{background:var(--panel)}
+.tbl tbody tr[data-i]{cursor:pointer}.tbl tbody tr.on td{background:var(--panel)}
+.tbl tr.late td{background:var(--redsoft)}
+.tbl td.up{color:var(--red)}.tbl td.down{color:var(--slate)}
+.cls{font-weight:700;font-size:13px;padding:2px 7px;border:1px solid var(--line)}.cls.cA{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-size:12px}.stack td:empty{display:none}}
+
+/* AI blocks */
+.ai h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ai .quick{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:10px 0}
+.ai .quick button{font:14px var(--sans);text-align:left;background:none;border:0;border-left:3px solid var(--slate);padding:4px 10px;color:var(--ink);cursor:pointer;min-height:32px}
+.ai .quick button:disabled{opacity:.45}
+.ans{font-size:15px}.ans h4{font:600 16px var(--sans);margin:8px 0 4px}.ans ul,.ans ol{padding-left:20px;margin:6px 0}.ans li{margin:3px 0}
+.ans:empty{display:none}
+.auto{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:15px}
+.auto ul{padding-left:20px}
+
+/* overview */
+.hero h1{font-size:clamp(32px,4.4vw,52px);max-width:22ch}
+.arch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:26px;border-top:2px solid var(--ink)}
+.arch>div{padding:14px 18px 16px 0;margin-right:18px;position:relative}
+.arch>div:not(:last-child)::after{content:'';position:absolute;right:-10px;top:22px;width:12px;height:12px;border-top:2px solid var(--red);border-right:2px solid var(--red);transform:rotate(45deg)}
+.arch b{display:block;font:600 18px/1.2 var(--serif);margin-bottom:6px}
+.arch ul{list-style:none;margin:0;padding:0;font-size:14px}.arch li{padding:5px 0;border-bottom:1px solid var(--line)}
+.arch .hl{background:var(--panel);padding:14px 14px 16px;margin-right:18px}
+@media(max-width:900px){.arch{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.arch>div::after{display:none}}
+@media(max-width:520px){.arch{grid-template-columns:minmax(0,1fr)}}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 36px}
+.mod{border-top:1px solid var(--line);padding:18px 0 22px}
+.mod h3 a{color:var(--ink);text-decoration:none}.mod h3 a:hover{text-decoration:underline}
+.mod dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;margin:10px 0 0;font-size:14px}
+.mod dt{color:var(--muted)}.mod dd{margin:0}
+.mod .go{display:inline-block;margin-top:12px;font-weight:600}
+.principles{columns:2 320px;column-gap:40px;padding:0;margin:0;list-style:none}
+.principles li{break-inside:avoid;border-top:1px solid var(--line);padding:12px 0;font-size:15px}
+.principles b{display:block}
+
+/* forecasting */
+.selrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.upl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.upl label.btn{display:inline-flex;align-items:center}
+.upl input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.err{color:var(--red);font-size:14px;margin-top:8px}
+
+/* inventory */
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:14px}
+.ctrl label{font-size:13px;color:var(--muted);display:grid;gap:4px}
+.ctrl select,.ctrl input{width:auto;min-width:110px}
+.matrix{display:grid;grid-template-columns:minmax(70px,.7fr) repeat(3,minmax(0,1fr));gap:4px;font-size:13px}
+.mh{font-weight:600;color:var(--muted);padding:6px 4px}
+.mc{background:var(--panel);padding:10px;min-height:76px;display:flex;flex-direction:column;gap:4px}
+.mc.on{background:var(--ink);color:var(--bg)}.mc span{opacity:.8}
+
+/* control tower */
+.scn{font-size:14px;color:var(--muted);margin-top:8px}
+.alerts{display:grid;gap:10px;margin-bottom:18px}
+.alert{display:flex;justify-content:space-between;gap:12px 18px;align-items:center;border-left:4px solid var(--red);background:var(--redsoft);padding:12px 14px;font-size:15px;flex-wrap:wrap}
+.alert>div:first-child{flex:1 1 340px}
+.tag{font-weight:700;margin-right:4px}
+#tw-map{min-height:360px}
+.console{display:flex;flex-direction:column;gap:12px}
+.thread{display:flex;flex-direction:column;gap:18px;max-height:720px;overflow-y:auto}
+.thread:empty::before{content:'Ask the agent about an alert, or run a playbook. Each tool call it makes appears here with its inputs and outputs.';color:var(--muted);font-size:14px}
+.turn .q{font-weight:600;background:var(--card);padding:10px 12px;border-left:3px solid var(--ink)}
+.turn .who{font-size:12px;color:var(--muted);margin:6px 0}
+.trace{display:grid;gap:4px;margin-bottom:10px}
+.call{background:var(--card);border:1px solid var(--line);font-size:13px}
+.call summary{cursor:pointer;padding:7px 10px;list-style:none;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.call summary::-webkit-details-marker{display:none}
+.call .fn{font-weight:700;color:var(--slate)}.call code{font-size:12px;color:var(--muted)}
+.call .st{margin-left:auto;font-weight:600}
+.call.err .st{color:var(--red)}
+.call pre{margin:0;padding:10px;border-top:1px solid var(--line);font-size:12px;max-height:280px;overflow:auto}
+.turn .ans{background:var(--card);padding:12px 14px;border-top:3px solid var(--red)}
+.acts{display:grid;gap:8px}
+.act{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);padding:10px 12px;background:var(--card)}
+.act>div:first-child{flex:1 1 280px}
+.act.approved{border-left:4px solid var(--slate)}.act.rejected{opacity:.55}
+.act.pending{border-left:4px solid var(--red)}
+
+/* procurement */
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));list-style:none;padding:0;margin:0 0 22px;counter-reset:s;border-top:2px solid var(--line)}
+.steps li{padding:10px 8px 0 0;font-size:14px;color:var(--muted);border-top:4px solid transparent;margin-top:-3px}
+.steps li span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);margin-right:6px;font-size:12px}
+.steps li.done{color:var(--ink);border-top-color:var(--slate)}.steps li.done span{background:var(--slate);color:#fff;border-color:var(--slate)}
+.steps li.now{color:var(--ink);font-weight:600;border-top-color:var(--red)}.steps li.now span{background:var(--red);color:#fff;border-color:var(--red)}
+@media(max-width:700px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 20px;margin:0}
+.fields div{border-bottom:1px solid var(--line);padding:8px 0}
+.fields dt{font-size:12px;color:var(--muted)}.fields dd{margin:0;font-weight:500}
+.miss{color:var(--red);font-weight:600}
+.checks{list-style:none;padding:0;margin:0;font-size:14px}
+.checks li{padding:8px 0;border-bottom:1px solid var(--line)}
+.checks b{display:inline-block;width:4.2em}
+.checks li.warn b{color:var(--red)}.checks li.ok b{color:var(--slate)}.checks li.info b{color:var(--muted)}
+.weights{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:12px 0}
+.weights label{font-size:13px;color:var(--muted);display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.weights input{grid-column:1/-1;padding:0;accent-color:var(--slate);min-height:28px}
+.ap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ap.ok b{color:var(--slate)}
+.po{position:relative}
+.po pre{background:var(--card);border:1px solid var(--line);padding:12px;font-size:12px;max-height:420px;margin:10px 0 0}
+.po.locked pre{opacity:.4}
+
+/* value */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 20px}
+.fld{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.fld em{font-style:normal;color:var(--slate)}
+.fld .in{display:flex;align-items:center;gap:8px}.fld small{white-space:nowrap}
+.fld input{padding:8px 10px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.bar i{display:block;height:16px;background:var(--panel)}.bar b{display:block;height:100%;background:var(--slate)}
+.bar em{font-style:normal;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.goodv{color:var(--slate)}.badv{color:var(--red)}
+
+.byline{font-size:15px;margin-top:14px}
+.story{border-left:4px solid var(--red);background:var(--panel);padding:12px 14px;font-size:15px;max-width:85ch;margin:14px 0 0}
+.ctrl label.tog{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:44px;grid-auto-flow:column}
+.tog input{width:20px;height:20px;min-width:0;accent-color:var(--slate);padding:0}
+.ctrl label.rng{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:15px;color:var(--ink)}
+.ctrl input[type=range]{min-width:170px;padding:0;accent-color:var(--slate)}
+#cs-map{min-height:380px}
+.cmp{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4em;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cmp .bars>div{display:flex;align-items:center;gap:8px;min-height:18px}
+.cmp i,.cmp b{display:block;height:12px;flex:none}.cmp i{background:var(--muted);opacity:.45}.cmp b{background:var(--slate)}
+.cmp em{font-style:normal;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmp strong{text-align:right;font-variant-numeric:tabular-nums}
+.gantt{display:grid;gap:6px;margin-top:10px}
+.gh,.gr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center}
+.gw{display:grid;grid-template-columns:repeat(16,1fr);font-size:11px;color:var(--muted);text-align:center}
+.gr>span{font-size:14px;font-weight:500}
+.gr>div{position:relative;height:22px;background:var(--panel)}
+.gr i{position:absolute;top:0;bottom:0;background:var(--slate)}
+.gr.hl i{background:var(--red)}
+@media(max-width:600px){.gh,.gr{grid-template-columns:minmax(0,1fr)}.gh>span{display:none}.gw span:nth-child(odd){visibility:hidden}}
+.phases td{font-size:14px}
+.spec h3{margin-top:14px}.spec h4{font:600 16px var(--sans);margin:18px 0 6px}
+.specgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 36px}
+.flow{padding-left:22px;margin:0}.flow li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.who{display:inline-block;min-width:4.6em;text-align:center;font-size:12px;font-weight:700;padding:2px 8px;margin-right:8px;border-radius:999px}
+.w-system{background:var(--panel);color:var(--ink)}.w-claude{background:var(--slate);color:#fff}.w-human{background:var(--red);color:#fff}
+.tl{list-style:none;padding:0;margin:0}.tl li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.tl .nw{color:var(--muted);font-size:13px;margin-left:6px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(prefers-reduced-motion:no-preference){.view:not([hidden]){animation:rise .35s ease-out}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#overview"><i></i><b>Supply Chain AI Lab</b></a>
+  <nav class="tabs" aria-label="Tools">
+    <a href="#overview">Overview</a><a href="#forecast">Forecasting</a><a href="#inventory">Inventory</a><a href="#cost-to-serve">Cost to serve</a><a href="#control-tower">Control tower</a><a href="#procurement">Procurement</a><a href="#value-model">Value model</a><a href="#how-i-deploy">How I deploy</a><a href="#about">About me</a>
+  </nav>
+  <span class="aichip" data-ai-chip data-state="checking">Checking for live AI…</span>
+</div></header>
+
+<main>
+<!-- ================= OVERVIEW ================= -->
+<section class="view" id="v-overview">
+  <div class="band hero"><div class="wrap">
+    <h1>Six working AI tools that take a supply chain from forecast to purchase order</h1>
+    <p class="dek">Deterministic engines do the math: forecasting, safety stock, risk projection and total cost of ownership. Claude sits on top as a copilot or agent that calls those engines as tools, explains the result and drafts the next action for a person to approve. One synthetic home-appliance maker runs through every tool.</p>
+    <p class="byline">Built by <b>Akshee Thakur</b>, supply chain transformation specialist. Each tool rebuilds a kind of problem I've solved for clients. <a href="#about">About me</a> · <a href="#how-i-deploy">How I deploy</a></p>
+    <div class="arch" aria-label="How the tools are wired">
+      <div><b>Systems of record</b><ul><li>ERP orders, stock, POs</li><li>Shipment and carrier feeds</li><li>Supplier quotes and scorecards</li><li>Your CSV upload</li></ul></div>
+      <div><b>Tools, deterministic</b><ul><li>Forecast tournament</li><li>Safety stock and reorder points</li><li>Available-to-promise projection</li><li>TCO scoring and policy rules</li></ul></div>
+      <div class="hl"><b>Claude, reasoning</b><ul><li>Plans which tools to call</li><li>Extracts structure from free text</li><li>Explains results to planners</li><li>Drafts memos and RFQs</li></ul></div>
+      <div><b>Person in the loop</b><ul><li>Approves transfers and expedites</li><li>Signs off purchase requisitions</li><li>Edits value assumptions</li></ul></div>
+      <div><b>Write-back and value</b><ul><li>ERP-ready PO payloads</li><li>Transfer orders</li><li>Measured vs. baseline value</li></ul></div>
+    </div>
+  </div></div>
+
+  <div class="band rule"><div class="wrap">
+    <h2>The tools</h2>
+    <div class="mods">
+      <article class="mod"><h3><a href="#forecast">Demand forecasting studio</a></h3>
+        <dl><dt>Problem</dt><dd>Planners run one model for every SKU and never check it against a baseline.</dd>
+        <dt>What it does</dt><dd>Runs five models per SKU, backtests each on a 6-month holdout, picks the winner and shows an 80% range. Upload your own CSV.</dd>
+        <dt>AI pattern</dt><dd>Planning copilot grounded in the model results.</dd></dl>
+        <a class="go" href="#forecast">Open forecasting</a></article>
+      <article class="mod"><h3><a href="#inventory">Inventory policy optimizer</a></h3>
+        <dl><dt>Problem</dt><dd>A flat "3 weeks of cover, order every 2 months" rule overstocks steady items and starves volatile ones.</dd>
+        <dt>What it does</dt><dd>ABC/XYZ segmentation, safety stock from forecast error and lead-time spread, reorder points, and the service-versus-cash frontier.</dd>
+        <dt>AI pattern</dt><dd>Analyst copilot that explains policy changes.</dd></dl>
+        <a class="go" href="#inventory">Open inventory</a></article>
+      <article class="mod"><h3><a href="#cost-to-serve">Cost to serve</a></h3>
+        <dl><dt>Problem</dt><dd>Customers are tied to the wrong DC, stock moves between DCs before it ships, and trucks leave half empty.</dd>
+        <dt>What it does</dt><dd>Models live stock visibility, customer realignment and load consolidation across 3 DCs and 25 US metros, with the OTIF trade-off.</dd>
+        <dt>From my work</dt><dd>Rebuilds a distribution redesign that eliminated 5M+ transfer miles.</dd></dl>
+        <a class="go" href="#cost-to-serve">Open cost to serve</a></article>
+      <article class="mod"><h3><a href="#control-tower">Control tower agent</a></h3>
+        <dl><dt>Problem</dt><dd>An ice storm shuts a supplier's plant; someone spends a day in spreadsheets working out which orders break.</dd>
+        <dt>What it does</dt><dd>An agent with 11 tools simulates the disruption, finds at-risk orders and fines, checks DC transfers and expedited trucks, and queues actions for approval.</dd>
+        <dt>AI pattern</dt><dd>Tool-calling agent, with a no-LLM playbook fallback.</dd></dl>
+        <a class="go" href="#control-tower">Open control tower</a></article>
+      <article class="mod"><h3><a href="#procurement">Procurement intake to PO</a></h3>
+        <dl><dt>Problem</dt><dd>Requests arrive as emails; buyers retype them, chase approvals and pick suppliers on price alone.</dd>
+        <dt>What it does</dt><dd>Turns free text into a requisition, applies approval policy, scores quotes on total cost, routes approvals and emits an ERP payload.</dd>
+        <dt>AI pattern</dt><dd>Structured extraction plus drafting, inside a rules workflow.</dd></dl>
+        <a class="go" href="#procurement">Open procurement</a></article>
+      <article class="mod"><h3><a href="#value-model">Deployment value model</a></h3>
+        <dl><dt>Problem</dt><dd>AI deployments promise value nobody baselined, so nobody can prove it later.</dd>
+        <dt>What it does</dt><dd>Sets the baseline, sizes each lever, ramps value over the rollout, finds payback, then tracks measured KPIs against target.</dd>
+        <dt>AI pattern</dt><dd>None needed: a transparent model the customer can edit.</dd></dl>
+        <a class="go" href="#value-model">Open value model</a></article>
+    </div>
+  </div></div>
+
+  <div class="band rule"><div class="wrap">
+    <h2>Design choices</h2>
+    <ul class="principles">
+      <li><b>The model never does arithmetic.</b>Every number in an answer comes from a tool result that the reader can open and check.</li>
+      <li><b>Agents propose; people approve.</b>Transfers, expedites and purchase orders sit in a queue until someone signs off.</li>
+      <li><b>It still works without the LLM.</b>Playbooks and a rules parser run the same tools on a fixed plan, so an outage never stops operations.</li>
+      <li><b>Value is baselined first.</b>The value model sets targets before go-live and measures against them after.</li>
+      <li><b>Integration-shaped tools.</b>Each tool has a typed input schema, the same shape an MCP server or ERP API would expose.</li>
+      <li><b>Synthetic, but realistic.</b>Seasonality, retailer OTIF fines, truckload minimums, carrier load rejections and winter storms are modeled; dates move with today.</li>
+    </ul>
+  </div></div>
+</section>
+
+<!-- ================= FORECAST ================= -->
+<section class="view" id="v-forecast" hidden>
+  <div class="band head"><div class="wrap">
+    <h1 id="fc-title">Demand forecasting studio</h1>
+    <p class="dek">Five models compete on every SKU. Each is fitted on the first 30 months and scored on the 6 it never saw, then the winner is refitted on all 36 months to forecast the next 18. <span id="fc-src" class="note"></span></p>
+    <div class="kpis" id="fc-kpis"></div>
+    <div class="selrow"><div class="chips" id="fc-skus" aria-label="SKU"></div><b id="fc-sel"></b></div>
+    <div class="fig" id="fc-fig"><svg role="img" aria-label="Monthly demand history, backtest and forecast for the selected SKU"></svg><div class="tip" hidden></div></div>
+    <div class="legend"><span><i style="background:var(--ink)"></i>Actual</span><span><i style="background:var(--slate)"></i>Backtest on held-out months</span><span><i style="background:var(--red)"></i>Forecast</span><span><i style="background:var(--red);opacity:.25;height:10px"></i>80% range</span></div>
+  </div></div>
+  <div class="band rule"><div class="wrap grid2">
+    <div>
+      <h3>Model tournament for the selected SKU</h3>
+      <table class="tbl"><thead><tr><th>Model</th><th class="n">Holdout error</th><th class="n">Bias</th></tr></thead><tbody id="fc-board"></tbody></table>
+      <h3 style="margin-top:28px">Portfolio</h3>
+      <div class="scroll"><table class="tbl stack"><thead><tr><th>SKU</th><th>Model</th><th class="n">Error</th><th class="n">Bias</th><th class="n">Next 3 mo</th><th class="n">vs LY</th><th>Flag</th></tr></thead><tbody id="fc-port"></tbody></table></div>
+      <p class="note">Error is WAPE: total absolute error ÷ total actual demand over the held-out months. Click a row to chart it.</p>
+    </div>
+    <div class="panel ai">
+      <h3>Planning copilot <span class="aichip" data-ai-chip>Checking for live AI…</span></h3>
+      <textarea id="fc-q" data-ai-only placeholder="Ask about the selected SKU or the portfolio"></textarea>
+      <div class="quick" id="fc-quick"><button data-ai-only>Why did this model win, and how much should I trust it?</button><button data-ai-only>What's driving demand over the next quarter?</button><button data-ai-only>Which SKUs need a planner review this cycle, and why?</button></div>
+      <button class="btn pri" id="fc-ask" data-ai-only>Ask</button>
+      <p class="note" data-ai-note hidden>Live AI needs Claude, which this view can't reach. The rules summary below always works.</p>
+      <div class="ans" id="fc-ans"></div>
+      <div class="auto"><div class="note">Rules summary, no LLM</div><div id="fc-auto"></div></div>
+    </div>
+  </div></div>
+  <div class="band rule"><div class="wrap">
+    <h3>Use your own data</h3>
+    <p class="note">CSV with columns sku, month (YYYY-MM), qty; at least 18 months per SKU; up to 200 SKUs. It stays in this browser.</p>
+    <div class="upl"><label class="btn pri" for="fc-file">Upload CSV</label><input type="file" id="fc-file" accept=".csv,text/csv,text/plain"><button class="btn" id="fc-reset">Back to sample data</button><button class="btn" id="fc-copy">Copy forecast as CSV</button><button class="btn" id="fc-tpl">Copy a template</button></div>
+    <p class="err" id="fc-err" hidden></p>
+  </div></div>
+</section>
+
+<!-- ================= INVENTORY ================= -->
+<section class="view" id="v-inventory" hidden>
+  <div class="band head"><div class="wrap">
+    <h1 id="inv-title">Inventory policy optimizer</h1>
+    <p class="dek">Safety stock sized from each SKU's forecast error and supplier lead-time spread, against today's flat rule of 3 weeks of cover and 2-month order buckets. Demand and error come from the Forecasting tab. <span id="inv-src" class="note"></span></p>
+    <div class="kpis" id="inv-kpis"></div>
+    <div class="ctrl">
+      <label>Class A target<select id="inv-tA"><option value="0.95">95%</option><option value="0.97">97%</option><option value="0.98" selected>98%</option><option value="0.99">99%</option><option value="0.995">99.5%</option></select></label>
+      <label>Class B target<select id="inv-tB"><option value="0.9">90%</option><option value="0.93">93%</option><option value="0.95" selected>95%</option><option value="0.97">97%</option><option value="0.98">98%</option></select></label>
+      <label>Class C target<select id="inv-tC"><option value="0.85">85%</option><option value="0.88">88%</option><option value="0.9" selected>90%</option><option value="0.93">93%</option><option value="0.95">95%</option></select></label>
+      <label>Carrying cost, % per year<input id="inv-carry" type="number" min="1" max="99" step="1" value="22"></label>
+    </div>
+    <div class="grid2">
+      <div>
+        <h3>Service level versus inventory investment</h3>
+        <div class="fig" id="inv-fig"><svg role="img" aria-label="Efficient frontier of inventory value against service level, with today's policy and the optimized policy marked"></svg></div>
+        <p class="note">The curve applies one service target to every SKU. A point above it buys less service per dollar than it could.</p>
+      </div>
+      <div>
+        <h3>ABC × XYZ segments</h3>
+        <div class="matrix" id="inv-matrix"></div>
+        <p class="note">ABC by annual revenue; XYZ by forecast error relative to demand.</p>
+      </div>
+    </div>
+  </div></div>
+  <div class="band rule"><div class="wrap">
+    <h3>Policy by SKU</h3>
+    <div class="scroll"><table class="tbl"><thead><tr><th>SKU</th><th>Segment</th><th class="n">Demand / mo</th><th class="n">Error σ</th><th class="n">Lead time, mo</th><th class="n">Unit cost $</th><th class="n">Target</th><th class="n">Safety stock</th><th class="n">Reorder point</th><th class="n">Order qty</th><th class="n">Avg inventory</th><th class="n">vs today</th></tr></thead><tbody id="inv-body"></tbody></table></div>
+    <p class="note">Safety stock = z × √(lead time × σ² + demand² × lead-time σ²). Order quantity = larger of EOQ and the supplier minimum. Edit lead time or cost to see the policy move.</p>
+  </div></div>
+  <div class="band rule"><div class="wrap">
+    <div class="panel ai">
+      <h3>Inventory analyst <span class="aichip" data-ai-chip>Checking for live AI…</span></h3>
+      <div class="grid2 even">
+        <div>
+          <textarea id="inv-q" data-ai-only placeholder="Ask about a SKU, a segment or the targets"></textarea>
+          <div class="quick" id="inv-quick"><button data-ai-only>Which SKUs are overstocked under today's rule, and by how much?</button><button data-ai-only>Explain HT-5's safety stock to a planner.</button><button data-ai-only>What service target would you set for class C, and what does it cost?</button></div>
+          <button class="btn pri" id="inv-ask" data-ai-only>Ask</button>
+          <p class="note" data-ai-note hidden>Live AI needs Claude, which this view can't reach. The rules summary always works.</p>
+          <div class="ans" id="inv-ans"></div>
+        </div>
+        <div class="auto" style="border:0;margin:0;padding:0"><div class="note">Rules summary, no LLM</div><div id="inv-auto"></div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= CONTROL TOWER ================= -->
+<section class="view" id="v-control-tower" hidden>
+  <div class="band head"><div class="wrap">
+    <h1 id="tw-title">Control tower agent</h1>
+    <p class="scn" id="tw-scn"></p>
+    <div class="kpis" id="tw-kpis"></div>
+    <div class="alerts" id="tw-alerts"></div>
+    <div class="grid2">
+      <div>
+        <h3>Network: inbound flows to distribution centers</h3>
+        <div class="fig" id="tw-map"><svg role="img" aria-label="Network map of four suppliers shipping to three distribution centers; delayed flows dashed in red, DCs with orders at risk in red"></svg></div>
+        <div class="legend"><span><i style="background:var(--slate)"></i>On schedule (width = units)</span><span><i style="background:var(--red)"></i>Delayed or held</span><span><i style="background:var(--ink)"></i>Approved DC transfer</span></div>
+      </div>
+      <div class="panel console">
+        <h3 style="margin:0">Agent console <span class="aichip" data-ai-chip>Checking for live AI…</span></h3>
+        <div class="thread" id="tw-thread" aria-live="polite"></div>
+        <form id="tw-form" class="console">
+          <textarea id="tw-q" data-ai-only placeholder="e.g. If Kestrel slips everything 6 days, which heater orders break and what's the cheapest fix?"></textarea>
+          <div class="btns"><button class="btn pri" id="tw-send" data-ai-only>Ask the agent</button><button type="button" class="btn" id="tw-stop" hidden>Stop</button><button type="button" class="btn" id="tw-reset">Reset network</button></div>
+        </form>
+        <p class="note" data-ai-note id="tw-note" hidden>Live AI needs Claude, which this view can't reach. Playbooks run the same tools on a fixed plan, without an LLM.</p>
+        <div class="btns" id="tw-pbs"><button class="btn sm" data-pb="storm">Ice-storm playbook</button><button class="btn sm" data-pb="carrier">Load-rejection playbook</button><button class="btn sm" data-pb="week">Next-7-days playbook</button></div>
+      </div>
+    </div>
+  </div></div>
+  <div class="band rule"><div class="wrap grid2 even">
+    <div>
+      <h3>Action queue</h3>
+      <div class="acts" id="tw-acts"></div>
+    </div>
+    <div>
+      <h3>Orders at risk</h3>
+      <div class="scroll"><table class="tbl stack"><thead><tr><th>Order</th><th>Customer</th><th>SKU</th><th>DC</th><th class="n">Due</th><th class="n">Short</th><th class="n">At risk</th></tr></thead><tbody id="tw-risk"></tbody></table></div>
+    </div>
+  </div></div>
+  <div class="band rule"><div class="wrap">
+    <h3>Inbound shipments</h3>
+    <div class="scroll"><table class="tbl stack"><thead><tr><th>Shipment</th><th>Supplier</th><th>SKU</th><th class="n">Units</th><th>To</th><th class="n">ETA</th><th>Status</th></tr></thead><tbody id="tw-ships"></tbody></table></div>
+    <p class="note">Customers, suppliers, orders and shipments are synthetic. Approving a customer or supplier action sends nothing.</p>
+  </div></div>
+</section>
+
+<!-- ================= PROCUREMENT ================= -->
+<section class="view" id="v-procurement" hidden>
+  <div class="band head"><div class="wrap">
+    <h1>From an email to an approved purchase order, with the policy checks built in</h1>
+    <p class="dek">Paste a request the way people actually write them. The workflow structures it, applies approval policy, scores quotes on total cost of ownership, routes approvals and produces an ERP-ready payload.</p>
+    <ol class="steps" id="pr-steps"></ol>
+    <div class="grid2">
+      <div>
+        <div class="chips" id="pr-samples" aria-label="Sample requests"></div>
+        <textarea id="pr-text" rows="5" aria-label="Purchase request"></textarea>
+        <div class="btns" style="margin-top:10px;align-items:center"><button class="btn pri" id="pr-run">Run workflow</button><span class="note" id="pr-msg"></span></div>
+      </div>
+      <div class="panel">
+        <h3>What each stage does</h3>
+        <ol class="sub" style="padding-left:18px;margin:0">
+          <li><b>Extract</b>: Claude returns typed JSON; a rules parser takes over if the LLM is unavailable.</li>
+          <li><b>Policy</b>: approval tiers, quote count, budget, lead time, preferred suppliers.</li>
+          <li><b>Sourcing</b>: total cost of ownership with adjustable weights.</li>
+          <li><b>Approval</b>: one click per approver in this demo.</li>
+          <li><b>PO</b>: SAP-style or Coupa-style JSON, unlocked after sign-off.</li>
+        </ol>
+      </div>
+    </div>
+  </div></div>
+  <div id="pr-out" hidden>
+    <div class="band rule"><div class="wrap grid2">
+      <div>
+        <h3>Requisition <span class="pill" id="pr-by"></span></h3>
+        <dl class="fields" id="pr-fields"></dl>
+        <details style="margin-top:10px"><summary class="note">Raw JSON</summary><pre id="pr-json" class="note"></pre></details>
+      </div>
+      <div><h3>Policy checks</h3><ul class="checks" id="pr-pol"></ul></div>
+    </div></div>
+    <div class="band rule"><div class="wrap grid2">
+      <div>
+        <h3>Sourcing</h3>
+        <div class="weights" id="pr-w">
+          <label>Cost<input type="range" min="0" max="100" value="45" data-w="cost"><span>45</span></label>
+          <label>Lead time<input type="range" min="0" max="100" value="20" data-w="lead"><span>20</span></label>
+          <label>Quality<input type="range" min="0" max="100" value="15" data-w="quality"><span>15</span></label>
+          <label>Supply risk<input type="range" min="0" max="100" value="20" data-w="risk"><span>20</span></label>
+        </div>
+        <div id="pr-src"></div>
+      </div>
+      <div>
+        <h3>Approvals</h3>
+        <div id="pr-appr"></div>
+        <div class="btns" style="margin-top:14px"><button class="btn sm" id="pr-memo">Draft approval memo</button><button class="btn sm" id="pr-rfq">Draft supplier RFQ</button></div>
+        <div class="ans" id="pr-draft" style="margin-top:12px"></div>
+      </div>
+    </div></div>
+    <div class="band rule"><div class="wrap">
+      <h3>ERP payload</h3>
+      <div class="btns" style="align-items:center"><span class="chips" id="pr-fmt" style="margin:0"><button class="chip" aria-pressed="true" data-f="sap">SAP S/4 style</button><button class="chip" aria-pressed="false" data-f="coupa">Coupa style</button></span><button class="btn sm" id="pr-copy">Copy JSON</button><span class="note" id="pr-po-state"></span></div>
+      <div class="po" id="pr-po-wrap"><pre id="pr-po"></pre></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= VALUE MODEL ================= -->
+<section class="view" id="v-value-model" hidden>
+  <div class="band head"><div class="wrap">
+    <h1 id="va-title">Deployment value model</h1>
+    <p class="dek">A baseline value model to agree with the customer before go-live: what each lever is worth, how fast it ramps, when it pays back, and how measured results compare with target afterwards. Every input is editable.</p>
+    <div class="kpis" id="va-kpis"></div>
+    <div class="grid2">
+      <div>
+        <h3>Cumulative net value after go-live</h3>
+        <div class="fig" id="va-fig"><svg role="img" aria-label="Cumulative net value over 24 months, starting below zero by the one-time cost and crossing zero at payback"></svg><div class="tip" hidden></div></div>
+      </div>
+      <div><h3>Annual value by lever</h3><div id="va-bars"></div></div>
+    </div>
+  </div></div>
+  <div class="band rule"><div class="wrap" id="va-form">
+    <h3>Customer baseline</h3>
+    <div class="fgrid" id="va-in"></div>
+    <h3 style="margin-top:26px">Levers</h3>
+    <div class="fgrid" id="va-lev"></div>
+    <div class="btns" style="margin-top:12px;align-items:center"><button type="button" class="btn sm" id="va-pull">Use the Inventory tab's result</button><span class="note" id="va-pullmsg"></span></div>
+  </div></div>
+  <div class="band rule"><div class="wrap">
+    <h3>Value validation: measured against baseline</h3>
+    <div class="scroll"><table class="tbl"><thead><tr><th>KPI</th><th class="n">Baseline</th><th class="n">Target</th><th class="n">Measured</th><th class="n">Realized</th></tr></thead><tbody id="va-val"></tbody></table></div>
+    <p class="note">Sample month-3 pilot readings, synthetic. Realized = (baseline − measured) ÷ (baseline − target). Type real readings to update.</p>
+  </div></div>
+</section>
+<!-- ================= COST TO SERVE ================= -->
+<section class="view" id="v-cost-to-serve" hidden>
+  <div class="band head"><div class="wrap">
+    <h1 id="cs-title">Cost to serve</h1>
+    <p class="dek">Three distribution centers serving 25 US metros. Today, customers are tied to DCs by legacy sales regions, a quarter of demand waits on DC-to-DC transfers, and trucks leave daily, half empty. Switch each change on and off to see what it does to miles, cost, full truckloads and OTIF.</p>
+    <p class="story"><b>From my work:</b> I re-engineered a firm's distribution network with live tracking of stock levels and carrier movements, reducing total cost to serve, eliminating 5M+ transfer miles and maximizing on-time in-full (OTIF) shipments by 95%. This tool rebuilds that kind of redesign on invented data.</p>
+    <div class="kpis" id="cs-kpis"></div>
+    <div class="ctrl" id="cs-ctrl">
+      <label class="tog"><input type="checkbox" id="cs-visible" checked>Live stock visibility</label>
+      <label class="tog"><input type="checkbox" id="cs-realign" checked>Realign customers to nearest DC</label>
+      <label class="tog"><input type="checkbox" id="cs-windows" checked>Respect delivery windows</label>
+      <label class="rng">Consolidate: ship every <b id="cs-kv">3</b> business days<input type="range" id="cs-k" min="1" max="5" value="3"></label>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="selrow"><h3>Network</h3><span class="chips" id="cs-view" style="margin:0"><button class="chip" aria-pressed="false" data-v="before">Today</button><button class="chip" aria-pressed="true" data-v="after">Redesigned</button></span></div>
+        <div class="fig" id="cs-map"><svg role="img" aria-label="Map of three US distribution centers and 25 customer metros, with outbound lanes and DC-to-DC transfers"></svg></div>
+        <div class="legend"><span><i style="background:var(--slate)"></i>Outbound lane (width = pallets)</span><span><i style="background:var(--red)"></i>DC-to-DC transfer</span></div>
+      </div>
+      <div>
+        <h3>Today versus redesigned, per year</h3>
+        <div id="cs-bars"></div>
+        <div class="legend"><span><i style="background:var(--muted);opacity:.45"></i>Today</span><span><i style="background:var(--slate)"></i>Redesigned</span></div>
+      </div>
+    </div>
+  </div></div>
+  <div class="band rule"><div class="wrap grid2">
+    <div>
+      <h3>Customers that change DC</h3>
+      <div class="scroll"><table class="tbl stack"><thead><tr><th>Metro</th><th>DC today</th><th>New DC</th><th class="n">Miles today</th><th class="n">Miles new</th><th class="n">Pallets / week</th></tr></thead><tbody id="cs-moves"></tbody></table></div>
+      <p class="note">Assumptions: 26 pallets per truck; $2.65 per truck mile; about 1.6 kg of CO₂ per truck mile; road miles = straight-line miles × 1.18; a truck counts as full at 85%; a DC-to-DC transfer adds 2 days.</p>
+    </div>
+    <div class="panel ai">
+      <h3>Logistics analyst <span class="aichip" data-ai-chip>Checking for live AI…</span></h3>
+      <textarea id="cs-q" data-ai-only placeholder="Ask about the redesign"></textarea>
+      <div class="quick" id="cs-quick"><button data-ai-only>Which change saves the most, and why?</button><button data-ai-only>How far can we consolidate before OTIF suffers?</button><button data-ai-only>Write a three-line summary for the VP of Logistics.</button></div>
+      <button class="btn pri" id="cs-ask" data-ai-only>Ask</button>
+      <p class="note" data-ai-note hidden>Live AI needs Claude, which this view can't reach. The rules summary always works.</p>
+      <div class="ans" id="cs-ans"></div>
+      <div class="auto"><div class="note">Rules summary, no LLM</div><div id="cs-auto"></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= HOW I DEPLOY ================= -->
+<section class="view" id="v-how-i-deploy" hidden>
+  <div class="band head"><div class="wrap">
+    <h1>How I deploy: from the first workshop to value the customer can measure</h1>
+    <p class="dek">The method I've used on planning and ERP programs, adapted for AI products. Each phase leaves something behind, and each links to the part of this lab that shows it.</p>
+    <h3 style="margin-top:22px">A typical first deployment, 16 weeks</h3>
+    <div class="gantt" aria-label="Six phases over 16 weeks">
+      <div class="gh"><span></span><div class="gw"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span></div></div>
+      <div class="gr"><span>1 · Discover and baseline</span><div><i style="left:0;width:12.5%"></i></div></div>
+      <div class="gr"><span>2 · Map data and integrations</span><div><i style="left:6.25%;width:18.75%"></i></div></div>
+      <div class="gr"><span>3 · Design workflow and spec</span><div><i style="left:12.5%;width:18.75%"></i></div></div>
+      <div class="gr"><span>4 · Pilot with real users</span><div><i style="left:25%;width:31.25%"></i></div></div>
+      <div class="gr"><span>5 · Launch and adopt</span><div><i style="left:50%;width:25%"></i></div></div>
+      <div class="gr hl"><span>6 · Prove value and expand</span><div><i style="left:68.75%;width:31.25%"></i></div></div>
+    </div>
+  </div></div>
+  <div class="band rule"><div class="wrap">
+    <div class="scroll"><table class="tbl stack phases"><thead><tr><th>Phase</th><th>What I do</th><th>What I leave behind</th><th>Where I've done it</th><th>In this lab</th></tr></thead><tbody>
+      <tr><td><b>Discover and baseline</b></td><td>Sit with planners, buyers and IT; walk the process as it really runs; agree the KPIs and measure the baseline.</td><td>Current-state process map, value baseline</td><td>Re-engineered a firm's distribution network, starting from where cost to serve was being lost.</td><td><a href="#value-model">Value model</a>, <a href="#cost-to-serve">Cost to serve</a></td></tr>
+      <tr><td><b>Map data and integrations</b></td><td>Find the system of record for each data object, test extracts early, choose the route: API, middleware such as Oracle Integration Cloud, or an MCP server the agent can call.</td><td>Integration map, data contracts</td><td>Defined the functional and data architecture for GE's Oracle Supply Planning and Order Management rollout: planning rules, order orchestration, sourcing logic, integrations, reporting and data migration.</td><td>Integration map below</td></tr>
+      <tr><td><b>Design workflow and spec</b></td><td>Decide which steps are code, which are the model and which need a person; write the spec engineers build from.</td><td>Engineering spec</td><td>Owned the specifications on that program, automating 10+ manual steps.</td><td>Specs below, <a href="#procurement">Procurement</a></td></tr>
+      <tr><td><b>Pilot with real users</b></td><td>Conference room pilots, then shadow mode on real data; test the use cases before go-live.</td><td>Test cases, pilot readout</td><td>Used AI for use-case testing that caught defects earlier.</td><td><a href="#control-tower">Control tower</a> playbooks</td></tr>
+      <tr><td><b>Launch and adopt</b></td><td>Cutover plan, training, daily hypercare, adoption tracked by user and site.</td><td>Training, hypercare log</td><td>Landed GE's go-live 3 weeks ahead of schedule.</td><td>Action queue in <a href="#control-tower">Control tower</a></td></tr>
+      <tr><td><b>Prove value and expand</b></td><td>Measure against the baseline, report realized value, scope the next phase with the sponsor.</td><td>Value readout, Phase 2 proposal</td><td>Shortened order cycle time about 20%, then authored the Phase 2 proposal that secured the renewal.</td><td><a href="#value-model">Value validation</a></td></tr>
+    </tbody></table></div>
+    <p class="story" style="margin-top:18px"><b>AI on the deployment itself.</b> On the GE program I applied AI to status updates, a "project brain" knowledge hub and use-case testing. Defects surfaced earlier and go-live landed 3 weeks ahead of schedule.</p>
+  </div></div>
+  <div class="band rule"><div class="wrap">
+    <h2>Integration map</h2>
+    <p class="dek" style="margin-top:0">Where each tool's data usually lives. The agent sees each source as a typed tool, the same shape an MCP server or ERP API exposes.</p>
+    <div class="scroll"><table class="tbl stack"><thead><tr><th>Data</th><th>SAP ECC / S/4HANA</th><th>Oracle Cloud SCM</th><th>Used by</th><th>Agent tool</th></tr></thead><tbody>
+      <tr><td>Sales orders</td><td>VBAK, VBAP</td><td>DOO_HEADERS_ALL, DOO_LINES_ALL</td><td>Forecasting, Control tower</td><td><code>list_customer_orders</code></td></tr>
+      <tr><td>On-hand stock</td><td>MARD</td><td>INV_ONHAND_QUANTITIES_DETAIL</td><td>Inventory, Control tower, Cost to serve</td><td><code>get_inventory</code></td></tr>
+      <tr><td>Item master</td><td>MARA, MARC</td><td>EGP_SYSTEM_ITEMS_B</td><td>All tools</td><td></td></tr>
+      <tr><td>Purchase orders</td><td>EKKO, EKPO</td><td>PO_HEADERS_ALL, PO_LINES_ALL</td><td>Procurement, Control tower</td><td><code>list_inbound_shipments</code></td></tr>
+      <tr><td>Receipts and inbound</td><td>LIKP, LIPS (inbound deliveries)</td><td>RCV_SHIPMENT_HEADERS</td><td>Control tower</td><td><code>check_order_risk</code></td></tr>
+      <tr><td>Requisitions</td><td>EBAN</td><td>POR_REQUISITION_HEADERS_ALL</td><td>Procurement</td><td></td></tr>
+      <tr><td>Suppliers</td><td>LFA1 (Business Partner in S/4HANA)</td><td>POZ_SUPPLIERS</td><td>Procurement, Control tower</td><td><code>get_supplier_scorecard</code></td></tr>
+    </tbody></table></div>
+    <p class="note">Common source tables; exact objects vary by version and customization and are confirmed in discovery. Carrier status usually comes from a TMS or carrier API rather than the ERP.</p>
+  </div></div>
+  <div class="band rule"><div class="wrap">
+    <h2>From a process to an engineering spec</h2>
+    <div class="chips" id="pb-pick"></div>
+    <div id="pb-spec" class="spec"></div>
+    <div class="panel ai" style="margin-top:22px">
+      <h3>Draft a spec for your process <span class="aichip" data-ai-chip>Checking for live AI…</span></h3>
+      <textarea id="pb-in" data-ai-only placeholder="Describe how a process runs today, e.g. how supplier invoices are matched to POs and receipts, who touches them and where they get stuck"></textarea>
+      <button class="btn pri" id="pb-go" data-ai-only style="margin-top:10px">Draft the spec</button>
+      <p class="note" data-ai-note hidden>Live AI needs Claude, which this view can't reach. The three specs above show the format.</p>
+      <div class="ans" id="pb-out" style="margin-top:12px"></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="view" id="v-about" hidden>
+  <div class="band head"><div class="wrap">
+    <h1>Akshee Thakur</h1>
+    <p class="dek">I take supply chain planning and ERP programs from kickoff to cutover, then make sure the value shows up afterwards. 7+ years across operations, data and enterprise systems for global enterprises including GE, in the US and the UAE.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="l">GE Oracle rollout</div><div class="v">18 months</div><div class="d">delivery manager, 14 engineers</div></div>
+      <div class="kpi"><div class="l">Go-live</div><div class="v">3 weeks early</div><div class="d">AI-assisted delivery</div></div>
+      <div class="kpi"><div class="l">Integrated business planning</div><div class="v">5,000+ SKUs</div><div class="d">rolling 24-month horizon</div></div>
+      <div class="kpi"><div class="l">Distribution redesign</div><div class="v">5M+ miles</div><div class="d">of transfers eliminated</div></div>
+    </div>
+  </div></div>
+  <div class="band rule"><div class="wrap grid2">
+    <div>
+      <h2>Why I built this lab</h2>
+      <p>The best supply chain AI only matters once it runs inside a customer's real process, on their real data, and pays back. That is the work I've done for clients: sit with the people who run the process, turn it into something a system can do, connect it to SAP or Oracle, and measure what changed.</p>
+      <p>I built this lab in December 2026 to show how I'd bring that to AI-native products. Each tool rebuilds, on invented data, a kind of problem I've solved before. Code does the math; Claude plans, extracts, explains and drafts; people approve anything that commits money.</p>
+      <p>The AI layer is where I'm investing most: tool-calling agents, structured extraction, and the integration patterns (APIs, MCP servers) that connect them to systems of record.</p>
+    </div>
+    <div>
+      <h2>Where each tool comes from</h2>
+      <table class="tbl stack"><thead><tr><th>Tool</th><th>From my work</th></tr></thead><tbody>
+        <tr><td><a href="#forecast">Forecasting</a></td><td>Introduced an integrated business planning framework for 5,000+ SKUs over a rolling 24-month horizon, raising capacity utilization, product availability and shipping performance by 25%.</td></tr>
+        <tr><td><a href="#inventory">Inventory</a></td><td>Built a part and value stream capacity management application across a 24-week window: output up 40%, inventory down 20%.</td></tr>
+        <tr><td><a href="#cost-to-serve">Cost to serve</a></td><td>Re-engineered a firm's distribution network with live stock and carrier tracking, eliminating 5M+ transfer miles and maximizing OTIF shipments by 95%.</td></tr>
+        <tr><td><a href="#control-tower">Control tower</a></td><td>Headed a team of 6 building an end-to-end supply chain control tower for a Fortune 500 company, with real-time visibility and demand and supply planning up to 16 weeks out.</td></tr>
+        <tr><td><a href="#procurement">Procurement</a></td><td>At Tejari (Dubai), grew quotation margins 1.5% and revenue 4% through competitive vendor selection. At OSRAM (Dubai), streamlined SAP processing of 1,000+ customer orders worth about $1M.</td></tr>
+        <tr><td><a href="#how-i-deploy">How I deploy</a>, <a href="#value-model">Value model</a></td><td>Directed GE's 18-month Oracle Supply Planning and Order Management rollout as delivery manager and project lead: order cycle time about 20% shorter, go-live 3 weeks early, and the Phase 2 proposal that secured the renewal.</td></tr>
+      </tbody></table>
+    </div>
+  </div></div>
+  <div class="band rule"><div class="wrap grid2 even">
+    <div>
+      <h2>Experience</h2>
+      <ul class="tl">
+        <li><b>TADA Cognitive Solutions</b>, Chicago, IL <span class="nw">2021 – present</span><div class="sub">Supply chain and manufacturing programs for enterprise clients: ERP rollout, control tower, IBP, capacity and distribution.</div></li>
+        <li><b>OSRAM Group</b>, Dubai, UAE <span class="nw">2018 – 2019</span><div class="sub">Logistics Executive: SAP order management, warehouse monitoring, sales and dispatch forecasting.</div></li>
+        <li><b>Tejari Solution</b>, Dubai, UAE <span class="nw">2017 – 2018</span><div class="sub">Supplier Engagement Coordinator: business development and competitive vendor selection.</div></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Education and credentials</h2>
+      <ul class="tl">
+        <li><b>MS, Supply Chain and Operations Management</b>, University of Illinois at Chicago, Liautaud Graduate School of Business <span class="nw">2020</span></li>
+        <li><b>BE (Honors), Computer Science</b>, BITS Pilani, Dubai <span class="nw">2017</span></li>
+        <li><b>Lean Six Sigma Green Belt</b>, University of Illinois at Chicago <span class="nw">2020</span></li>
+        <li><b>Publication:</b> Thakur, A. and Muralidharan, P., "Sustainable Supply Chain Practices in Multinational Organizations," in <i>Ethical and Sustainable Supply Chain Management in a Global Context</i>, IGI Global, 2019. <a href="https://doi.org/10.4018/978-1-5225-8970-9">DOI 10.4018/978-1-5225-8970-9</a></li>
+        <li><b>Platforms:</b> Oracle Cloud SCM and ERP, Oracle Integration Cloud, BI Publisher, SAP ERP and CRM; Python, SQL, R, Tableau, Power BI, Splunk</li>
+      </ul>
+      <p><a class="btn pri" href="https://www.linkedin.com/in/akshee-thakur" style="display:inline-flex;align-items:center;text-decoration:none">LinkedIn</a></p>
+    </div>
+  </div></div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <p>Built by Akshee Thakur in December 2026 as a portfolio of working prototypes. Every company, supplier, customer, order and price here is synthetic. Live AI runs on Claude when this page can reach it; otherwise each tool falls back to rules and playbooks.</p>
+</div></footer>
+
+<script src="lib.js"></script>
+<script src="data.js"></script>
+<script src="forecast.js"></script>
+<script src="inventory.js"></script>
+<script src="tower.js"></script>
+<script src="procure.js"></script>
+<script src="value.js"></script>
+<script src="costserve.js"></script>
+<script src="playbook.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
