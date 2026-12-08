@@ -57,4 +57,4 @@ Run locally with the Vercel CLI: `npx vercel dev` (reads `ANTHROPIC_API_KEY` fro
 - `app.js`: hash router
 - `api/claude.js`: serverless proxy to the Claude API
 
-Built December 2026 as a portfolio of working prototypes.
+Built by Akshee Thakur as a portfolio of working prototypes.
